@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>5 Countdowns</title>
+  <title>6 Countdowns</title>
   <style>
     * {
       box-sizing: border-box;
@@ -106,9 +106,7 @@
   </style>
 </head>
 <body>
-
   <h1>Live Countdowns</h1>
-
   <div class="grid">
     <!-- 1. Christmas Eve (Active Dec 1 – Dec 23) -->
     <div class="card festive">
@@ -130,7 +128,17 @@
       <div class="pct-label" id="pct-xmas-day">0%</div>
     </div>
 
-    <!-- 3. Next Day -->
+    <!-- 3. Next Year -->
+    <div class="card">
+      <h2>Next Year</h2>
+      <div class="time" id="next-year">--d --h --m --s</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="bar-next-year"></div>
+      </div>
+      <div class="pct-label" id="pct-next-year">0%</div>
+    </div>
+
+    <!-- 4. Next Day -->
     <div class="card">
       <h2>Next Day</h2>
       <div class="time" id="next-day">--:--:--</div>
@@ -140,7 +148,7 @@
       <div class="pct-label" id="pct-next-day">0%</div>
     </div>
 
-    <!-- 4. Next Hour -->
+    <!-- 5. Next Hour -->
     <div class="card">
       <h2>Next Hour</h2>
       <div class="time" id="next-hour">--:--</div>
@@ -150,7 +158,7 @@
       <div class="pct-label" id="pct-next-hour">0%</div>
     </div>
 
-    <!-- 5. Next Minute -->
+    <!-- 6. Next Minute -->
     <div class="card">
       <h2>Next Minute</h2>
       <div class="time" id="next-minute">--s</div>
@@ -158,17 +166,6 @@
         <div class="progress-fill" id="bar-next-minute"></div>
       </div>
       <div class="pct-label" id="pct-next-minute">0%</div>
-    </div>
-  </div>
-
-  <!--6. Next year -->
-      <div class="card">
-      <h2>Next Year</h2>
-      <div class="time" id="next-year">--s</div>
-      <div class="progress-track">
-        <div class="progress-fill" id="bar-next-year"></div>
-      </div>
-      <div class="pct-label" id="pct-next-year">0%</div>
     </div>
   </div>
 
@@ -209,7 +206,6 @@
         const decFirst = new Date(year, 11, 1, 0, 0, 0);
         const targetEve = new Date(year, 11, 24, 0, 0, 0);
         const pct = ((now - decFirst) / (targetEve - decFirst)) * 100;
-
         xmasEveEl.textContent = formatDiff(targetEve - now, true);
         xmasEveEl.classList.remove('waiting');
         setBar('bar-xmas-eve', 'pct-xmas-eve', pct);
@@ -229,7 +225,6 @@
         const eveStart = new Date(year, 11, 24, 0, 0, 0);
         const xmasStart = new Date(year, 11, 25, 0, 0, 0);
         const pct = ((now - eveStart) / (xmasStart - eveStart)) * 100;
-
         xmasDayEl.textContent = formatDiff(xmasStart - now, false);
         xmasDayEl.classList.remove('waiting');
         setBar('bar-xmas-day', 'pct-xmas-day', pct);
@@ -243,14 +238,22 @@
         setBar('bar-xmas-day', 'pct-xmas-day', 0);
       }
 
-      // --- 3. NEXT DAY ---
+      // --- 3. NEXT YEAR ---
+      const nextYearEl = document.getElementById('next-year');
+      const yearStart = new Date(year, 0, 1, 0, 0, 0);
+      const nextYearStart = new Date(year + 1, 0, 1, 0, 0, 0);
+      const yearPct = ((now - yearStart) / (nextYearStart - yearStart)) * 100;
+      nextYearEl.textContent = formatDiff(nextYearStart - now, true);
+      setBar('bar-next-year', 'pct-next-year', yearPct);
+
+      // --- 4. NEXT DAY ---
       const dayStart = new Date(year, month, date, 0, 0, 0);
       const nextDay = new Date(year, month, date + 1, 0, 0, 0);
       const dayPct = ((now - dayStart) / (nextDay - dayStart)) * 100;
       document.getElementById('next-day').textContent = formatDiff(nextDay - now, false);
       setBar('bar-next-day', 'pct-next-day', dayPct);
 
-      // --- 4. NEXT HOUR ---
+      // --- 5. NEXT HOUR ---
       const hourStart = new Date(year, month, date, now.getHours(), 0, 0);
       const nextHour = new Date(year, month, date, now.getHours() + 1, 0, 0);
       const hourDiff = nextHour - now;
@@ -260,7 +263,7 @@
       document.getElementById('next-hour').textContent = `${pad(hMins)}m ${pad(hSecs)}s`;
       setBar('bar-next-hour', 'pct-next-hour', hourPct);
 
-      // --- 5. NEXT MINUTE ---
+      // --- 6. NEXT MINUTE ---
       const minStart = new Date(year, month, date, now.getHours(), now.getMinutes(), 0);
       const nextMin = new Date(year, month, date, now.getHours(), now.getMinutes() + 1, 0);
       const minDiff = nextMin - now;
@@ -268,20 +271,7 @@
       const mSecs = Math.ceil(minDiff / 1000);
       document.getElementById('next-minute').textContent = `${mSecs === 60 ? 0 : mSecs}s`;
       setBar('bar-next-minute', 'pct-next-minute', minPct);
-    
-  // --- 6. NEXT YEAR ---
-  const nextYearEl = document.getElementById('next-year');
-  const yearStart = new Date(year, 0, 1, 0, 0, 0);
-  const nextYearStart = new Date(year + 1, 0, 1, 0, 0, 0);
-  const yearPct = ((now - yearStart) / (nextYearStart - yearStart)) * 100;
-  nextYearEl.textContent = formatDiff(nextYearStart - now, true);
-  setBar('bar-next-year', 'pct-next-year', yearPct);
-}
-
-updateCountdowns();
-setInterval(updateCountdowns, 100);
-
-
+    }
 
     updateCountdowns();
     setInterval(updateCountdowns, 100);

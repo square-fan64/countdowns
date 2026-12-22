@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countdowns</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #0d1117;
+      color: #f0f6fc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1 {
+      margin-bottom: 2rem;
+      font-size: 2rem;
+      color: #58a6ff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .card {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      color: #8b949e;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .time {
+      font-size: 1.65rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      margin-bottom: 1rem;
+    }
+
+    .time.waiting {
+      font-size: 1.15rem;
+      color: #8b949e;
+      font-weight: 500;
+    }
+
+    /* Progress Bar Styles */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #21262d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: auto;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #58a6ff;
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+
+    .card.festive {
+      border-color: #238636;
+    }
+
+    .card.festive .progress-fill {
+      background-color: #2ea043;
+    }
+
+    .pct-label {
+      font-size: 0.8rem;
+      color: #8b949e;
+      margin-top: 0.4rem;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Live Countdowns</h1>
+
+  <div class="grid">
+    <!-- 1. Christmas Eve -->
+    <div class="card festive">
+      <h2>Christmas Eve</h2>
+      <div class="time" id="xmas-eve">--:--:--</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="bar-xmas-eve"></div>
+      </div>
+      <div class="pct-label" id="pct-xmas-eve">0%</div>
+    </div>
+
+    <!-- 2. Christmas Day (Active only on Dec 24) -->
+    <div class="card festive">
+      <h2>Christmas Day</h2>
+      <div class="time" id="xmas-day">--:--:--</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="bar-xmas-day"></div>
+      </div>
+      <div class="pct-label" id="pct-xmas-day">0%</div>
+    </div>
+
+    <!-- 3. Next Day -->
+    <div class="card">
+      <h2>Next Day</h2>
+      <div class="time" id="next-day">--:--:--</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="bar-next-day"></div>
+      </div>
+      <div class="pct-label" id="pct-next-day">0%</div>
+    </div>
+
+    <!-- 4. Next Hour -->
+    <div class="card">
+      <h2>Next Hour</h2>
+      <div class="time" id="next-hour">--:--</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="bar-next-hour"></div>
+      </div>
+      <div class="pct-label" id="pct-next-hour">0%</div>
+    </div>
+
+    <!-- 5. Next Minute -->
+    <div class="card">
+      <h2>Next Minute</h2>
+      <div class="time" id="next-minute">--s</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="bar-next-minute"></div>
+      </div>
+      <div class="pct-label" id="pct-next-minute">0%</div>
+    </div>
+  </div>
+
+  <script>
+    function pad(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function formatDiff(ms, showDays = false) {
+      if (ms <= 0) return "00:00:00";
+      const totalSeconds = Math.ceil(ms / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      if (showDays) {
+        return `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+      }
+      return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+    }
+
+    function setBar(barId, pctId, percent) {
+      const clamped = Math.min(100, Math.max(0, percent));
+      document.getElementById(barId).style.width = clamped.toFixed(2) + '%';
+      document.getElementById(pctId).textContent = Math.floor(clamped) + '%';
+    }
+
+    function updateCountdowns() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth(); // 11 = December
+      const date = now.getDate();
+
+      // --- 1. CHRISTMAS EVE ---
+      const xmasEveEl = document.getElementById('xmas-eve');
+      if (month === 11 && date === 24) {
+        xmasEveEl.textContent = "It's Christmas Eve!";
+        xmasEveEl.classList.remove('waiting');
+        setBar('bar-xmas-eve', 'pct-xmas-eve', 100);
+      } else {
+        // Target next Dec 24; start measuring progress from previous Dec 26
+        let targetYear = (month === 11 && date >= 25) ? year + 1 : year;
+        const targetEve = new Date(targetYear, 11, 24, 0, 0, 0);
+        const startPeriod = new Date(targetYear - 1, 11, 26, 0, 0, 0);
+        const pct = ((now - startPeriod) / (targetEve - startPeriod)) * 100;
+
+        xmasEveEl.textContent = formatDiff(targetEve - now, true);
+        xmasEveEl.classList.remove('waiting');
+        setBar('bar-xmas-eve', 'pct-xmas-eve', pct);
+      }
+
+      // --- 2. CHRISTMAS DAY (Starts ONLY once Christmas Eve arrives) ---
+      const xmasDayEl = document.getElementById('xmas-day');
+      if (month === 11 && date === 24) {
+        // Active 24-hour countdown during Christmas Eve
+        const eveStart = new Date(year, 11, 24, 0, 0, 0);
+        const xmasStart = new Date(year, 11, 25, 0, 0, 0);
+        const pct = ((now - eveStart) / (xmasStart - eveStart)) * 100;
+
+        xmasDayEl.textContent = formatDiff(xmasStart - now, false);
+        xmasDayEl.classList.remove('waiting');
+        setBar('bar-xmas-day', 'pct-xmas-day', pct);
+      } else if (month === 11 && date === 25) {
+        xmasDayEl.textContent = "Merry Christmas!";
+        xmasDayEl.classList.remove('waiting');
+        setBar('bar-xmas-day', 'pct-xmas-day', 100);
+      } else {
+        xmasDayEl.textContent = "Starts on Christmas Eve";
+        xmasDayEl.classList.add('waiting');
+        setBar('bar-xmas-day', 'pct-xmas-day', 0);
+      }
+
+      // --- 3. NEXT DAY ---
+      const dayStart = new Date(year, month, date, 0, 0, 0);
+      const nextDay = new Date(year, month, date + 1, 0, 0, 0);
+      const dayPct = ((now - dayStart) / (nextDay - dayStart)) * 100;
+      document.getElementById('next-day').textContent = formatDiff(nextDay - now, false);
+      setBar('bar-next-day', 'pct-next-day', dayPct);
+
+      // --- 4. NEXT HOUR ---
+      const hourStart = new Date(year, month, date, now.getHours(), 0, 0);
+      const nextHour = new Date(year, month, date, now.getHours() + 1, 0, 0);
+      const hourDiff = nextHour - now;
+      const hourPct = ((now - hourStart) / (nextHour - hourStart)) * 100;
+      const hMins = Math.floor((hourDiff / 1000) / 60);
+      const hSecs = Math.ceil((hourDiff / 1000) % 60) % 60;
+      document.getElementById('next-hour').textContent = `${pad(hMins)}m ${pad(hSecs)}s`;
+      setBar('bar-next-hour', 'pct-next-hour', hourPct);
+
+      // --- 5. NEXT MINUTE ---
+      const minStart = new Date(year, month, date, now.getHours(), now.getMinutes(), 0);
+      const nextMin = new Date(year, month, date, now.getHours(), now.getMinutes() + 1, 0);
+      const minDiff = nextMin - now;
+      const minPct = ((now - minStart) / (nextMin - minStart)) * 100;
+      const mSecs = Math.ceil(minDiff / 1000);
+      document.getElementById('next-minute').textContent = `${mSecs === 60 ? 0 : mSecs}s`;
+      setBar('bar-next-minute', 'pct-next-minute', minPct);
+    }
+
+    updateCountdowns();
+    setInterval(updateCountdowns, 100);
+  </script>
+</body>
+</html>

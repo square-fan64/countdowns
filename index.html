@@ -268,14 +268,19 @@
       const mSecs = Math.ceil(minDiff / 1000);
       document.getElementById('next-minute').textContent = `${mSecs === 60 ? 0 : mSecs}s`;
       setBar('bar-next-minute', 'pct-next-minute', minPct);
-    }
+    
+  // --- 6. NEXT YEAR ---
+  const nextYearEl = document.getElementById('next-year');
+  const yearStart = new Date(year, 0, 1, 0, 0, 0);
+  const nextYearStart = new Date(year + 1, 0, 1, 0, 0, 0);
+  const yearPct = ((now - yearStart) / (nextYearStart - yearStart)) * 100;
+  nextYearEl.textContent = formatDiff(nextYearStart - now, true);
+  setBar('bar-next-year', 'pct-next-year', yearPct);
+}
 
-    // --- 6. NEXT YEAR ---
-    const xmasEveEl = document.getElementById('xmas-eve');
-      if (month === 11 && date < 24) {
-        const janFirst = new Date(year, 1, 2, 0, 0, 0);
-        const targetEve = new Date(year, 1, 1, 0, 0, 0);
-        const pct = ((now - janFirst) / (targetEve - decFirst)) * 100;
+updateCountdowns();
+setInterval(updateCountdowns, 100);
+
 
 
     updateCountdowns();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Countdowns</title>
+  <title>5 Countdowns</title>
   <style>
     * {
       box-sizing: border-box;
@@ -110,7 +110,7 @@
   <h1>Live Countdowns</h1>
 
   <div class="grid">
-    <!-- 1. Christmas Eve -->
+    <!-- 1. Christmas Eve (Active Dec 1 – Dec 23) -->
     <div class="card festive">
       <h2>Christmas Eve</h2>
       <div class="time" id="xmas-eve">--:--:--</div>
@@ -192,28 +192,29 @@
       const month = now.getMonth(); // 11 = December
       const date = now.getDate();
 
-      // --- 1. CHRISTMAS EVE ---
+      // --- 1. CHRISTMAS EVE (Starts Dec 1, finishes Dec 24) ---
       const xmasEveEl = document.getElementById('xmas-eve');
-      if (month === 11 && date === 24) {
-        xmasEveEl.textContent = "It's Christmas Eve!";
-        xmasEveEl.classList.remove('waiting');
-        setBar('bar-xmas-eve', 'pct-xmas-eve', 100);
-      } else {
-        // Target next Dec 24; start measuring progress from previous Dec 26
-        let targetYear = (month === 11 && date >= 25) ? year + 1 : year;
-        const targetEve = new Date(targetYear, 11, 24, 0, 0, 0);
-        const startPeriod = new Date(targetYear - 1, 11, 26, 0, 0, 0);
-        const pct = ((now - startPeriod) / (targetEve - startPeriod)) * 100;
+      if (month === 11 && date < 24) {
+        const decFirst = new Date(year, 11, 1, 0, 0, 0);
+        const targetEve = new Date(year, 11, 24, 0, 0, 0);
+        const pct = ((now - decFirst) / (targetEve - decFirst)) * 100;
 
         xmasEveEl.textContent = formatDiff(targetEve - now, true);
         xmasEveEl.classList.remove('waiting');
         setBar('bar-xmas-eve', 'pct-xmas-eve', pct);
+      } else if (month === 11 && (date === 24 || date === 25)) {
+        xmasEveEl.textContent = "It's Christmas Eve!";
+        xmasEveEl.classList.remove('waiting');
+        setBar('bar-xmas-eve', 'pct-xmas-eve', 100);
+      } else {
+        xmasEveEl.textContent = "Starts on December 1st";
+        xmasEveEl.classList.add('waiting');
+        setBar('bar-xmas-eve', 'pct-xmas-eve', 0);
       }
 
       // --- 2. CHRISTMAS DAY (Starts ONLY once Christmas Eve arrives) ---
       const xmasDayEl = document.getElementById('xmas-day');
       if (month === 11 && date === 24) {
-        // Active 24-hour countdown during Christmas Eve
         const eveStart = new Date(year, 11, 24, 0, 0, 0);
         const xmasStart = new Date(year, 11, 25, 0, 0, 0);
         const pct = ((now - eveStart) / (xmasStart - eveStart)) * 100;

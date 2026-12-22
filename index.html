@@ -117,6 +117,11 @@
         <div class="progress-fill" id="bar-xmas-eve"></div>
       </div>
       <div class="pct-label" id="pct-xmas-eve">0%</div>
+      <div class="card-details">
+  <div class="details-inner">
+    <p>24th December</p>
+  </div>
+</div>
     </div>
 
     <!-- 2. Christmas Day (Active only on Dec 24) -->
@@ -127,6 +132,11 @@
         <div class="progress-fill" id="bar-xmas-day"></div>
       </div>
       <div class="pct-label" id="pct-xmas-day">0%</div>
+      <div class="card-details">
+  <div class="details-inner">
+    <p>25th DECEMBER 00:00</p>
+  </div>
+</div>
     </div>
 
     <!-- 3. Next Year -->
@@ -137,6 +147,11 @@
         <div class="progress-fill" id="bar-next-year"></div>
       </div>
       <div class="pct-label" id="pct-next-year">0%</div>
+<div class="card-details">
+  <div class="details-inner">
+    <p>Requires 365/366 day cycles</p>
+  </div>
+</div>
     </div>
 
     <!-- 4. Next Day -->
@@ -147,6 +162,11 @@
         <div class="progress-fill" id="bar-next-day"></div>
       </div>
       <div class="pct-label" id="pct-next-day">0%</div>
+      <div class="card-details">
+  <div class="details-inner">
+    <p>1d = 24h, which requires 24 hour cycles</p>
+  </div>
+</div>
     </div>
 
     <!-- 5. Next Hour -->
@@ -157,6 +177,11 @@
         <div class="progress-fill" id="bar-next-hour"></div>
       </div>
       <div class="pct-label" id="pct-next-hour">0%</div>
+      <div class="card-details">
+  <div class="details-inner">
+    <p>Shows the time until the next hour</p>
+  </div>
+</div>
     </div>
 
     <!-- 6. Next Minute -->
@@ -277,5 +302,13 @@
     updateCountdowns();
     setInterval(updateCountdowns, 100);
   </script>
+  <script>
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.card');
+    if (card) {
+      card.classList.toggle('active');
+    }
+  });
+</script>
 </body>
 </html>

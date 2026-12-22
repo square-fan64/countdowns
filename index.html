@@ -270,6 +270,14 @@
       setBar('bar-next-minute', 'pct-next-minute', minPct);
     }
 
+    // --- 6. NEXT YEAR ---
+    const xmasEveEl = document.getElementById('xmas-eve');
+      if (month === 11 && date < 24) {
+        const janFirst = new Date(year, 1, 2, 0, 0, 0);
+        const targetEve = new Date(year, 1, 1, 0, 0, 0);
+        const pct = ((now - janFirst) / (targetEve - decFirst)) * 100;
+
+
     updateCountdowns();
     setInterval(updateCountdowns, 100);
   </script>

@@ -14,51 +14,58 @@
       <h2>Christmas Eve</h2>
       <div class="time" id="xmas-eve-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="xmas-eve-bar"></div></div>
+      <div class="card-details" id="xmas-eve-details"></div>
     </div>
 
     <div class="card">
       <h2>Christmas</h2>
       <div class="time" id="xmas-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="xmas-bar"></div></div>
+      <div class="card-details" id="xmas-details"></div>
     </div>
 
     <div class="card">
       <h2>Next Minute</h2>
       <div class="time" id="minute-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="minute-bar"></div></div>
+      <div class="card-details" id="minute-details"></div>
     </div>
 
     <div class="card">
       <h2>Next Hour</h2>
       <div class="time" id="hour-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="hour-bar"></div></div>
+      <div class="card-details" id="hour-details"></div>
     </div>
 
     <div class="card">
       <h2>Next Day</h2>
       <div class="time" id="day-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="day-bar"></div></div>
+      <div class="card-details" id="day-details"></div>
     </div>
 
     <div class="card">
       <h2>Next Week</h2>
       <div class="time" id="week-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="week-bar"></div></div>
+      <div class="card-details" id="week-details"></div>
     </div>
 
     <div class="card">
       <h2>Next Month</h2>
       <div class="time" id="month-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="month-bar"></div></div>
+      <div class="card-details" id="month-details"></div>
     </div>
 
     <div class="card">
       <h2>Next Year</h2>
       <div class="time" id="year-time">--</div>
       <div class="progress-bar"><div class="progress-fill" id="year-bar"></div></div>
+      <div class="card-details" id="year-details"></div>
     </div>
   </div>
-
   <script>
     function pad(n) {
       return String(n).padStart(2, '0');
@@ -75,6 +82,15 @@
       if (hours > 0) return `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
       if (minutes > 0) return `${pad(minutes)}m ${pad(seconds)}s`;
       return `${seconds}s`;
+    }
+
+    function formatTargetDate(date) {
+      return date.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
     }
 
     function updateCountdowns() {
@@ -124,21 +140,26 @@
       const endYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
 
       const items = [
-        { id: 'xmas-eve', start: startXmasEve, end: endXmasEve },
-        { id: 'xmas', start: startXmas, end: endXmas },
-        { id: 'minute', start: startMin, end: endMin },
-        { id: 'hour', start: startHour, end: endHour },
-        { id: 'day', start: startDay, end: endDay },
-        { id: 'week', start: startWeek, end: endWeek },
-        { id: 'month', start: startMonth, end: endMonth },
-        { id: 'year', start: startYear, end: endYear }
+        { id: 'xmas-eve', start: startXmasEve, end: endXmasEve, note: 'Tracks full year to Dec 24' },
+        { id: 'xmas', start: startXmas, end: endXmas, note: '24h bar starts Dec 24' },
+        { id: 'minute', start: startMin, end: endMin, note: '60-second cycle' },
+        { id: 'hour', start: startHour, end: endHour, note: '60-minute cycle' },
+        { id: 'day', start: startDay, end: endDay, note: '24-hour cycle' },
+        { id: 'week', start: startWeek, end: endWeek, note: 'Monday to Monday' },
+        { id: 'month', start: startMonth, end: endMonth, note: '1st to 1st of month' },
+        { id: 'year', start: startYear, end: endYear, note: 'Jan 1 to Jan 1' }
       ];
 
-      items.forEach(({ id, start, end }) => {
+      items.forEach(({ id, start, end, note }) => {
         const remaining = end - now;
-        const progress = ((now - start) / (end - start)) * 100;
+        const clampedProgress = Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
+
         document.getElementById(`${id}-time`).textContent = formatRemaining(remaining);
-        document.getElementById(`${id}-bar`).style.width = `${Math.min(100, Math.max(0, progress))}%`;
+        document.getElementById(`${id}-bar`).style.width = `${clampedProgress}%`;
+        document.getElementById(`${id}-details`).innerHTML = `
+          <span><strong>Target:</strong> ${formatTargetDate(end)}</span>
+          <span><strong>Progress:</strong> ${clampedProgress.toFixed(1)}% (${note})</span>
+        `;
       });
     }
 
@@ -147,4 +168,3 @@
   </script>
 </body>
 </html>
-

@@ -1,15 +1,13 @@
-.countdown-card {
+.card {
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  border-radius: 16px;
-  padding: 20px;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.35s ease;
 }
 
 /* Shine sweep */
-.countdown-card::before {
+.card::before {
   content: "";
   position: absolute;
   top: 0;
@@ -28,12 +26,12 @@
 }
 
 /* Lift + trigger shine on hover */
-.countdown-card:hover {
+.card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 18px 30px -10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 18px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
-.countdown-card:hover::before {
+.card:hover::before {
   left: 150%;
 }
 
@@ -44,15 +42,15 @@
   transition: grid-template-rows 0.35s ease, margin-top 0.35s ease;
 }
 
-.countdown-card.active .card-details {
+.card.active .card-details {
   grid-template-rows: 1fr;
   margin-top: 14px;
 }
 
 .details-inner {
   overflow: hidden;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid #30363d;
   padding-top: 12px;
   font-size: 0.9rem;
-  opacity: 0.85;
+  color: #8b949e;
 }
